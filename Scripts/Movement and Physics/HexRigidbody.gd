@@ -125,7 +125,7 @@ func _calculate_velocity() -> Vector2i:
 
 func _calculate_displacement() -> Vector2i:
 	var th_velocity = _calculate_velocity()
-	var path = AxialUtilities.decompose_vector(th_velocity)
+	var path = decompose_path(th_velocity, facing.get_current_vector())
 	var displacement = Vector2i.ZERO
 	for link in path:
 		var predicted_position = axial_position + displacement + link
@@ -155,3 +155,48 @@ func _physics_turn_started(_actor: Actor, phase: Enums.game_states):
 		return
 	_velocity = _calculate_velocity()
 	actor_mediator.call_physics_started(_velocity)
+
+func decompose_path(path: Vector2i, main_dir: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var dirs = AxialUtilities.get_directions_table()
+	
+	if path == Vector2i.ZERO:
+		return out
+	
+	for i in range(6):
+		var da: Vector2i = dirs[i]["vector"]
+		var db: Vector2i = dirs[(i+1)%6]["vector"]
+		
+		var det: int = da.x * db.y - db.x * da.y # +- 1
+		var a: int = (path.x * db.y - path.y * db.x) * det
+		var b: int = (path.y * da.x - path.x * da.y) * det
+		
+		if a < 0 or b < 0:
+			continue
+		
+		if a == 0:
+			out.resize(b)
+			out.fill(db)
+			return out
+		elif b == 0:
+			out.resize(a)
+			out.fill(da)
+			return out
+		
+		var ang_a: float = abs(AxialUtilities.angle_between(main_dir, da))
+		var ang_b: float = abs(AxialUtilities.angle_between(main_dir, db))
+		var outb: Array[Vector2i] = []
+		
+		out.resize(a)
+		out.fill(da)
+		outb.resize(b)
+		outb.fill(db)
+		if ang_a < ang_b:
+			out.append_array(outb)
+			return out
+		else:
+			outb.append_array(out)
+			return outb
+	
+	push_error("decompose_path: decomposition not found")
+	return []

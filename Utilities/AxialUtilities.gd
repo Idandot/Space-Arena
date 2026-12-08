@@ -147,65 +147,6 @@ static func find_rect(hexes: Array[Vector2i]) -> Rect2:
 	
 	return Rect2(rect_position, rect_size)
 
-static func decompose_vector(vector: Vector2i) -> Array[Vector2i]:
-	#Ищем основное направление по максимальному скалярному произведению
-	var main_directions = get_directions_table()
-	var best_dot = -INF
-	var main_dir_vector: Vector2i
-	var main_dir_index: int
-	for i in range(6):
-		var dir_vector = main_directions[i]["vector"]
-		var dir_vectorW = axial_to_world(dir_vector)
-		var vectorW = axial_to_world(vector)
-		var dot = vectorW.x * dir_vectorW.x + vectorW.y * dir_vectorW.y
-		if dot > best_dot:
-			best_dot = dot
-			main_dir_vector = dir_vector
-			main_dir_index = i
-	
-	#Ищем побочное направление по максимальному скалярному произведению
-	var diagonal_directions = get_directions_table()
-	best_dot = -INF
-	var sec_dir_vector: Vector2i
-	for i in range(6):
-		if i == main_dir_index:
-			continue
-		var dir_vector = diagonal_directions[i]["vector"]
-		var dir_vectorW = axial_to_world(dir_vector)
-		var vectorW = axial_to_world(vector)
-		var dot = vectorW.x * dir_vectorW.x + vectorW.y * dir_vectorW.y
-		if dot > best_dot:
-			best_dot = dot
-			sec_dir_vector = dir_vector
-	
-	#Теперь нужно определить правильное разложение
-	var final_solution = solve_by_Cramer(main_dir_vector, sec_dir_vector, vector)
-	
-	#Создаем итоговое разложение
-	var result_decomposition: Array[Vector2i] = []
-	for i in range(final_solution.x):
-		result_decomposition.append(main_dir_vector)
-	for i in range(final_solution.y):
-		result_decomposition.append(sec_dir_vector)
-	
-	#Проверка полного совпадения
-	var composed_vector:= Vector2i.ZERO
-	for v in result_decomposition:
-		composed_vector += v
-	if composed_vector != vector:
-		push_error("FUCK, IT DIDN'T WORK")
-	
-	return result_decomposition
-
-static func solve_by_Cramer(colA: Vector2, colB: Vector2, C: Vector2) -> Vector2:
-	var det = colA.x * colB.y - colA.y * colB.x
-	if det == 0:
-		print("linearly dependent")
-		return Vector2.ZERO
-	var A = (C.x * colB.y - C.y * colB.x)/det
-	var B = (colA.x * C.y - colA.y * C.x)/det
-	return Vector2(A, B)
-
 static func hexes_in_sector(origin: Vector2i, 
 					offset_degrees: float,
 					arc_degrees: float = 120, 

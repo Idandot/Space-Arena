@@ -60,6 +60,7 @@ func restore_initial_state():
 
 signal facing_changed(facing: HexOrientation)
 signal velocity_changed(velocity_data: Dictionary[String, Variant])
+signal collision_occured(force: int, collision_facing: Vector2i)
 
 #ПУБЛИЧНЫЕ МЕТОДЫ
 
@@ -123,17 +124,19 @@ func _calculate_velocity() -> Vector2i:
 		new_velocity += force
 	return new_velocity
 
-func _calculate_displacement() -> Vector2i:
+func _calculate_displacement() -> Array[Vector2i]:
 	var th_velocity = _calculate_velocity()
 	var path = decompose_path(th_velocity, facing.get_current_vector())
 	var displacement = Vector2i.ZERO
+	var last_link = Vector2i.ZERO
 	for link in path:
 		var predicted_position = axial_position + displacement + link
 		var clamped_position = AxialUtilities.axial_clamp(predicted_position, HexGridClass.get_grid_radius())
 		if clamped_position != predicted_position:
+			last_link = link
 			break
 		displacement += link
-	return displacement
+	return [displacement, last_link]
 
 func _commit_velocity():
 	_previous_velocity = _velocity
@@ -144,9 +147,13 @@ func _register_impact(dict: Dictionary[String, Vector2i], force_name: String):
 		dict[force_name] = Vector2i.ZERO
 
 func _apply_velocity():
-	_displacement = _calculate_displacement()
+	var d_l_array: Array[Vector2i] = _calculate_displacement()
+	_displacement = d_l_array[0]
+	var last_link = d_l_array[1]
+	var wasted_impulse: int = AxialUtilities.distance(_velocity - _displacement)
 	if _displacement != _velocity:
-		GameEvents.log_request.emit("Pushed in the wall")
+		_velocity = - _displacement #Отражение траектории при столкновении
+		collision_occured.emit(wasted_impulse, last_link)
 	axial_position = axial_position + _displacement
 
 ##Начало фазы физики

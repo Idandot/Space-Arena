@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="ActorConfig" format=3 uid="uid://deq6inrchxfdg"]
 
-[ext_resource type="Script" uid="uid://dbjly20k4n8n4" path="res://Scripts/Ship/ModulePlacement.gd" id="1_3ya48"]
-[ext_resource type="Script" uid="uid://ceydj021o6i55" path="res://Resources/Armor Configs/ArmorConfig.gd" id="1_gekcw"]
+[ext_resource type="Script" uid="uid://bwxph56ednc62" path="res://Scripts/Ship/ModulePlacement.gd" id="1_3ya48"]
+[ext_resource type="Script" uid="uid://b5k7xjab8qqip" path="res://Resources/Armor Configs/ArmorConfig.gd" id="1_gekcw"]
 [ext_resource type="PackedScene" uid="uid://c4kh3mrinecq8" path="res://Scripts/Actor/Actor.tscn" id="1_iwcug"]
-[ext_resource type="Script" uid="uid://daq1waive7xpx" path="res://Resources/Actor Configs/ActorConfig.gd" id="2_3ya48"]
+[ext_resource type="Script" uid="uid://5uo4xirsexas" path="res://Resources/Actor Configs/ActorConfig.gd" id="2_3ya48"]
 [ext_resource type="Resource" uid="uid://cuwftjygcwr0x" path="res://Resources/Engine Configs/BasicEngineStats.tres" id="3_kcn4j"]
 [ext_resource type="Resource" uid="uid://dwkccqcx3iii4" path="res://Resources/Weapon Configs/BigLaser.tres" id="4_573wr"]
 

@@ -45,6 +45,7 @@ func _ready() -> void:
 	actor = _ship_layout.get_parent()
 	actor.setup_started.connect(_setup)
 	actor.damage_taken.connect(_take_damage_from_position)
+	hex_rigidbody.collision_occured.connect(_on_collision_occured)
 
 func _setup(config: ActorConfig) -> void:
 	starting_structure = config.armor_config
@@ -169,3 +170,7 @@ func _angle_normalize(angle: float) -> float:
 	elif angle < -180:
 		angle += 360
 	return angle
+
+func _on_collision_occured(force: int, direction: Vector2i) -> void:
+	GameEvents.log_request.emit("Pushed in the wall, taken %s damage" % force)
+	_take_damage_from_position(force, hex_rigidbody.axial_position + direction)

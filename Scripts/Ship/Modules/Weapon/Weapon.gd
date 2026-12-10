@@ -30,9 +30,52 @@ func fire():
 	if _current_target_index == -1:
 		GameEvents.toggle_target.emit(false)
 		return
+	
 	var target: Actor = targets[_current_target_index]
-	target.damage_taken.emit(weapon_stats.damage, hex_rigidbody.axial_position)
+	var origin: Vector2i = hex_rigidbody.axial_position
+	
+	var target_rigidbody: HexRigidbody = target.find_child("HexRigidbody")
+	if !target_rigidbody:
+		push_error("%s: target %s has no HexRigidbody" % [
+			weapon_stats.config_name, target.display_name
+		])
+		return
+	
+	var target_pos: Vector2i = target_rigidbody.axial_position
+	var distance: int = AxialUtilities.distance(origin - target_pos)
+	var hit_chance: float = _get_hit_chance(distance)
+	
+	var shots: int = maxi(1, weapon_stats.shots_count)
+	var hits: int = 0
+	
+	for i in shots:
+		if randf() <= hit_chance:
+			hits += 1
+			target.damage_taken.emit(weapon_stats.damage, hex_rigidbody.axial_position)
+	var total_damage: int = hits * weapon_stats.damage
+	
+	GameEvents.log_request.emit(
+		"%s fires at %s: %d shot(s), %d hit(s), hit chance: %.0f%%, total damage: %d" % [
+			weapon_stats.config_name, target.display_name,
+			shots, hits, hit_chance * 100, total_damage
+		]
+	)
+	
 	weapon_active = false
+
+func _get_hit_chance(distance: int) -> float:
+	var w_min: float = float(weapon_stats.min_range)
+	var w_max: float = float(weapon_stats.max_range)
+	var c_near: float = weapon_stats.chance_at_min_range
+	var c_far: float = weapon_stats.chance_at_max_range
+	
+	if is_equal_approx(w_max, w_min):
+		return c_far
+	
+	var pre_t: float = (float(distance) - w_min)/ (w_max - w_min)
+	var t: float = clamp(pre_t, 0.0, 1.0)
+	
+	return lerp(c_near, c_far, t)
 
 func next_target() -> void:
 	if targets.is_empty():
@@ -109,7 +152,7 @@ func get_stats_text() -> String:
 	for property in weapon_stats.get_property_list():
 		if !property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			continue
-		if property.type != TYPE_INT:
+		if property.type != TYPE_INT and property.type != TYPE_FLOAT:
 			continue
 		
 		stats_text += "%s: %s\n" % [property["name"], weapon_stats.get(property["name"])]

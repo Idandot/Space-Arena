@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="ActorConfig" format=3 uid="uid://b0rvuhkbh4shv"]
 
-[ext_resource type="Script" uid="uid://b5k7xjab8qqip" path="res://Resources/Armor Configs/ArmorConfig.gd" id="1_1dc8u"]
-[ext_resource type="Script" uid="uid://bwxph56ednc62" path="res://Scripts/Ship/ModulePlacement.gd" id="1_3o6h4"]
+[ext_resource type="Script" uid="uid://ceydj021o6i55" path="res://Resources/Armor Configs/ArmorConfig.gd" id="1_1dc8u"]
+[ext_resource type="Script" uid="uid://dbjly20k4n8n4" path="res://Scripts/Ship/ModulePlacement.gd" id="1_3o6h4"]
 [ext_resource type="Resource" uid="uid://b2idh7f108a85" path="res://Resources/Engine Configs/AdvancedEngineStats.tres" id="3_8yat0"]
 [ext_resource type="PackedScene" uid="uid://c4kh3mrinecq8" path="res://Scripts/Actor/Actor.tscn" id="4_cgs4t"]
 [ext_resource type="Resource" uid="uid://cxhbpb4fi2vdl" path="res://Resources/Weapon Configs/GaussCannon.tres" id="4_difdl"]
-[ext_resource type="Script" uid="uid://5uo4xirsexas" path="res://Resources/Actor Configs/ActorConfig.gd" id="5_sk3nh"]
+[ext_resource type="Script" uid="uid://daq1waive7xpx" path="res://Resources/Actor Configs/ActorConfig.gd" id="5_sk3nh"]
 
 [sub_resource type="Resource" id="Resource_cgs4t"]
 script = ExtResource("1_1dc8u")

@@ -4,6 +4,7 @@ class_name EngineModule
 var hex_rigidbody: HexRigidbody
 @export var engine_config: EngineConfig
 
+var has_spent_thrust: bool = false
 var _thrust: int
 var _initial_thrust: int
 
@@ -12,6 +13,7 @@ const ENGINE_IMPULSE_ID = "engine_acceleration"
 #ПУБЛИЧНЫЕ МЕТОДЫ
 
 func setup(config: Resource) -> void:
+	tags = [Enums.module_tags.ENGINE]
 	engine_config = config
 	hex_rigidbody = parent.find_child("HexRigidbody")
 	
@@ -100,11 +102,14 @@ func _reset_move():
 #ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
 
 func _on_turn_started(_actor: Actor, _phase: Enums.game_states):
+	if _phase != Enums.game_states.MOVEMENT:
+		return
 	if !_active:
 		GameEvents.log_request.emit("Engine is not configured or severely damaged, cannot regain thrust")
 		return
 	_thrust = min(_thrust + engine_config.thrust_regeneration, engine_config.max_thrust)
 	_initial_thrust = _thrust
+	has_spent_thrust = false
 	GameEvents.thrust_changed.emit(parent, _thrust, engine_config.max_thrust)
 
 func _try_spend_thrust(amount: int) -> bool:
@@ -116,6 +121,7 @@ func _try_spend_thrust(amount: int) -> bool:
 		return false
 	_thrust -= amount
 	GameEvents.thrust_changed.emit(parent, _thrust, engine_config.max_thrust)
+	has_spent_thrust = true
 	return true
 
 func _apply_impulse(power: int):

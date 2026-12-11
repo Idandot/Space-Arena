@@ -97,7 +97,6 @@ func get_weapons() -> Array[Weapon]:
 
 func _on_action_phase_turn_started(_actor, phase: Enums.game_states):
 	if phase != Enums.game_states.ACTION:
-		
 		return
 	if _actor != parent:
 		return

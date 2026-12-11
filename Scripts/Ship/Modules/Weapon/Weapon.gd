@@ -32,18 +32,13 @@ func fire():
 		return
 	
 	var target: Actor = targets[_current_target_index]
-	var origin: Vector2i = hex_rigidbody.axial_position
-	
 	var target_rigidbody: HexRigidbody = target.find_child("HexRigidbody")
 	if !target_rigidbody:
 		push_error("%s: target %s has no HexRigidbody" % [
 			weapon_stats.config_name, target.display_name
 		])
 		return
-	
-	var target_pos: Vector2i = target_rigidbody.axial_position
-	var distance: int = AxialUtilities.distance(origin - target_pos)
-	var hit_chance: float = _get_hit_chance(distance)
+	var hit_chance: float =_calculate_shot(target_rigidbody)
 	
 	var shots: int = maxi(1, weapon_stats.shots_count)
 	var hits: int = 0
@@ -62,6 +57,34 @@ func fire():
 	)
 	
 	weapon_active = false
+
+func _calculate_shot(target_rigidbody: HexRigidbody) -> float:
+	var mods = HitChanceCalculator.Modifiers.new()
+	
+	mods.accuracy_w = weapon_stats.accuracy
+	
+	var origin: Vector2i = hex_rigidbody.axial_position
+	var target_pos: Vector2i = target_rigidbody.axial_position
+	var distance: int = AxialUtilities.distance(origin - target_pos)
+	mods.distance_l = abs(distance - weapon_stats.min_range) * 2
+	
+	var velocity_data: Dictionary[String, Variant] = hex_rigidbody.get_velocity_data()
+	var self_velocity: Vector2i = velocity_data["result"]
+	var target_velocity: Vector2i = target_rigidbody.get_velocity_data()["result"]
+	var relative_velocity: Vector2i = target_velocity - self_velocity
+	var r_v_length: int = AxialUtilities.distance(relative_velocity)
+	mods.velocity_l = r_v_length * 2
+	
+	var engines: Array[Module] = ship_layout.get_modules_by_tag(Enums.module_tags.ENGINE)
+	var engine: EngineModule
+	if engines.size() > 0:
+		var module = engines[0]
+		if module is EngineModule:
+			engine = module
+	if engine and !engine.has_spent_thrust:
+		mods.inaction_w = 3
+	
+	return HitChanceCalculator.calculate_hit_chance(mods)
 
 func _get_hit_chance(distance: int) -> float:
 	var w_min: float = float(weapon_stats.min_range)
